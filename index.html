@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전화번호 형식 변환기 v2</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            overflow-x: hidden;
+            zoom: 0.8;
+            margin: 5px;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 95%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* 헤더 스타일 */
+        .header {
+            background-color: white;
+            color: #333;
+            padding: 12px 15px;
+            border-radius: 6px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .header h1::before {
+            content: "📞";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .header-info {
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* 탭 스타일 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 14px;
+            white-space: nowrap;
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #007bff;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active:hover {
+            background: white;
+        }
+
+        /* 탭 컨텐츠 */
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 메인 컨텐츠 2단 레이아웃 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+
+        /* 섹션 스타일 */
+        .section {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fff;
+        }
+
+        .input-section {
+            background-color: #f0f8ff;
+            border: 1px solid #b3d9ff;
+        }
+
+        .format-section {
+            background-color: #e8f5e8;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-section {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+        }
+
+        .instructions-section {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+
+        .section h3 {
+            margin: 0 0 15px 0;
+            color: #007bff;
+            font-size: 16px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section h3::before {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .input-section h3::before { content: "📥"; }
+        .format-section h3::before { content: "🎨"; }
+        .result-section h3::before { content: "📤"; }
+        .instructions-section h3::before { content: "ℹ️"; }
+
+        /* 입력 영역 */
+        .paste-area {
+            width: 100%;
+            height: 255px;
+            padding: 15px;
+            border: 2px dashed #b3d9ff;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            background: #fafbff;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .paste-area:focus {
+            outline: none;
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+
+        /* 버튼 스타일 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .section-header .btn-group {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* 형식 옵션 */
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .custom-format {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .custom-format.selected {
+            border-color: #007bff;
+            background: #e7f1ff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .custom-format input[type="radio"] {
+            margin-right: 10px;
+            accent-color: #007bff;
+        }
+
+        .custom-format input[type="text"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .custom-format input[type="text"]:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .format-help {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .format-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .format-option:hover {
+            border-color: #007bff;
+            background: #e7f1ff;
+        }
+
+        .format-option.selected {
+            border-color: #007bff;
+            background: #e7f1ff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .format-option input[type="radio"] {
+            margin-right: 10px;
+            accent-color: #007bff;
+        }
+
+        .format-option span {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        /* 결과 영역 */
+        .result-area {
+            background: #fafbff;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            height: 430px;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        /* 통계 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            border-left: 4px solid #007bff;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        /* 안내사항 */
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .instructions h4 {
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+            color: #495057;
+            font-size: 13px;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            body {
+                zoom: 1;
+                margin: 2px;
+            }
+
+            .container {
+                border-radius: 4px;
+            }
+
+            .tab-content {
+                padding: 15px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+
+            .format-options {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <h1>전화번호 형식 변환기 v2</h1>
+            <div class="header-info">엑셀 데이터를 원하는 형식으로 변환</div>
+        </div>
+
+        <!-- 탭 네비게이션 -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('main')">📞 전화번호 변환</button>
+            <button class="tab" onclick="showTab('help')">ℹ️ 사용법</button>
+        </div>
+
+        <!-- 메인 탭 (입력 + 결과) -->
+        <div id="mainTab" class="tab-content active">
+            <div class="main-content">
+                <!-- 좌측 패널: 입력 및 설정 -->
+                <div class="left-panel">
+                    <!-- 데이터 입력 섹션 -->
+                    <div class="section input-section">
+                        <div class="section-header">
+                            <h3>데이터 입력</h3>
+                            <button class="btn btn-secondary" onclick="clearInput()">🗑️ 초기화</button>
+                        </div>
+                        <textarea id="inputArea" class="paste-area"
+                            placeholder="여기에 엑셀 데이터를 붙여넣으세요...
+
+예시:
+홍길동    01012345678    서울
+김철수    1045457979     부산
+이영희    010-9876-5432  대구
+박민수    010.1111.2222  인천
+
+또는 전화번호만:
+01012345678
+1045457979
+010-9876-5432"></textarea>
+                    </div>
+
+                    <!-- 형식 선택 섹션 -->
+                    <div class="section format-section">
+                        <div class="section-header">
+                            <h3>변환 형식 선택</h3>
+                            <button class="btn btn-primary" onclick="convertPhoneNumbers()">🔄 변환하기</button>
+                        </div>
+                        <div class="format-options">
+                            <label class="format-option selected">
+                                <input type="radio" name="format" value="hyphen" checked>
+                                <span>010-1234-5678</span>
+                            </label>
+                            <label class="format-option">
+                                <input type="radio" name="format" value="dot">
+                                <span>010.1234.5678</span>
+                            </label>
+                            <label class="format-option">
+                                <input type="radio" name="format" value="space">
+                                <span>010 1234 5678</span>
+                            </label>
+                            <label class="format-option">
+                                <input type="radio" name="format" value="short">
+                                <span>1012345678</span>
+                            </label>
+                        </div>
+
+                        <label class="custom-format">
+                            <input type="radio" name="format" value="custom">
+                            <span>사용자 설정:</span>
+                            <input type="text" id="customFormat" placeholder="{1}-{2}-{3} 형태로 입력 (예: +82-{1}-{2}-{3})"
+                                   onclick="selectCustomFormat()"
+                                   oninput="selectCustomFormat()">
+                        </label>
+                        <div class="format-help">
+                            {1}=지역번호(010), {2}=중간번호(1234), {3}=마지막번호(5678)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측 패널: 결과 -->
+                <div class="right-panel">
+                    <div class="section result-section">
+                        <div class="section-header">
+                            <h3>변환 결과</h3>
+                            <div class="btn-group">
+                                <button class="btn btn-success" onclick="copyResults()">📋 결과 복사</button>
+                                <button class="btn btn-secondary" onclick="downloadResults()">💾 텍스트 다운로드</button>
+                            </div>
+                        </div>
+
+                        <div id="resultArea" class="result-area">변환된 전화번호가 여기에 표시됩니다...</div>
+
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalCount">0</div>
+                                <div class="stat-label">전체 번호</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="validCount">0</div>
+                                <div class="stat-label">유효 번호</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="invalidCount">0</div>
+                                <div class="stat-label">오류 번호</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 사용법 탭 -->
+        <div id="helpTab" class="tab-content">
+            <div class="section instructions-section">
+                <h3>상세 사용법</h3>
+
+                <div class="instructions">
+                    <h4>📥 지원하는 입력 형식</h4>
+                    <ul>
+                        <li><strong>11자리 휴대폰:</strong> 01012345678, 010-1234-5678, 010.1234.5678</li>
+                        <li><strong>10자리 휴대폰:</strong> 1012345678 (맨 앞 0이 빠진 경우)</li>
+                        <li><strong>지역번호:</strong> 02-1234-5678, 031-123-4567 등</li>
+                        <li><strong>혼합 데이터:</strong> 이름, 주소 등과 함께 입력된 전화번호</li>
+                    </ul>
+                </div>
+
+                <div class="instructions">
+                    <h4>🎨 변환 형식 옵션</h4>
+                    <ul>
+                        <li><strong>하이픈:</strong> 010-1234-5678 (가장 일반적)</li>
+                        <li><strong>점:</strong> 010.1234.5678</li>
+                        <li><strong>공백:</strong> 010 1234 5678</li>
+                        <li><strong>단축형:</strong> 1012345678 (맨 앞 0 제거)</li>
+                        <li><strong>사용자 설정:</strong> 자유로운 형식 지정 ({1}-{2}-{3} 패턴 사용)</li>
+                    </ul>
+                </div>
+
+                <div class="instructions">
+                    <h4>💡 활용 팁</h4>
+                    <ul>
+                        <li>엑셀에서 여러 열의 데이터를 복사해도 전화번호만 자동 인식</li>
+                        <li>원본 데이터의 형식(이름, 주소 등)은 그대로 유지</li>
+                        <li>빈 줄도 그대로 보존되어 원본 구조 유지</li>
+                        <li>변환 후 바로 엑셀에 붙여넣기 가능</li>
+                        <li>오류가 있는 전화번호는 [오류: 번호] 형태로 표시</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let convertedData = [];
+
+        // 탭 전환 함수
+        function showTab(tabName) {
+            // 모든 탭과 탭 컨텐츠 비활성화
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // 선택된 탭과 컨텐츠 활성화
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // 형식 옵션 선택 이벤트
+        document.querySelectorAll('.format-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('selected'));
+                document.querySelector('.custom-format').classList.remove('selected');
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // 사용자 설정 형식 선택
+        function selectCustomFormat() {
+            document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.custom-format').classList.add('selected');
+            document.querySelector('input[name="format"][value="custom"]').checked = true;
+        }
+
+        // 사용자 정의 형식 적용
+        function applyCustomFormat(pattern, part1, part2, part3) {
+            // 국제형식의 경우 part1에서 0 제거
+            let adjustedPart1 = part1;
+            if (pattern.includes('+82') && part1.startsWith('0')) {
+                adjustedPart1 = part1.slice(1);
+            }
+
+            return pattern
+                .replace('{1}', adjustedPart1)
+                .replace('{2}', part2)
+                .replace('{3}', part3);
+        }
+
+        // 전화번호 형식 변환 함수
+        function formatPhoneNumber(number, format) {
+            // 숫자만 추출
+            const digits = number.replace(/\D/g, '');
+
+            // 11자리 휴대폰 번호 체크
+            if (digits.length === 11 && digits.startsWith('010')) {
+                const part1 = digits.slice(0, 3);   // 010
+                const part2 = digits.slice(3, 7);   // 1234
+                const part3 = digits.slice(7, 11);  // 5678
+
+                switch(format) {
+                    case 'hyphen':
+                        return `${part1}-${part2}-${part3}`;
+                    case 'dot':
+                        return `${part1}.${part2}.${part3}`;
+                    case 'space':
+                        return `${part1} ${part2} ${part3}`;
+                    case 'short':
+                        return digits.slice(1); // 맨 앞 0 제거
+                    case 'custom':
+                        const customPattern = document.getElementById('customFormat').value;
+                        return applyCustomFormat(customPattern, part1, part2, part3);
+                    default:
+                        return `${part1}-${part2}-${part3}`;
+                }
+            }
+
+            // 10자리 번호 (맨 앞에 0이 없는 경우)
+            if (digits.length === 10 && (digits.startsWith('10') || digits.startsWith('16') || digits.startsWith('17') || digits.startsWith('18') || digits.startsWith('19'))) {
+                const fullNumber = '0' + digits;
+                return formatPhoneNumber(fullNumber, format);
+            }
+
+            // 기타 지역번호 (02, 031-9, 041-9, 051-4, 061-9, 064)
+            if (digits.length >= 9) {
+                if (digits.startsWith('02')) {
+                    // 서울 (02-xxxx-xxxx 또는 02-xxx-xxxx)
+                    if (digits.length === 9) {
+                        const part1 = digits.slice(0, 2);
+                        const part2 = digits.slice(2, 5);
+                        const part3 = digits.slice(5, 9);
+                        return formatLandlineNumber(part1, part2, part3, format);
+                    } else if (digits.length === 10) {
+                        const part1 = digits.slice(0, 2);
+                        const part2 = digits.slice(2, 6);
+                        const part3 = digits.slice(6, 10);
+                        return formatLandlineNumber(part1, part2, part3, format);
+                    }
+                } else if (digits.length === 10 || digits.length === 11) {
+                    // 기타 지역번호 (0xx-xxx-xxxx 또는 0xx-xxxx-xxxx)
+                    const part1 = digits.slice(0, 3);
+                    if (digits.length === 10) {
+                        const part2 = digits.slice(3, 6);
+                        const part3 = digits.slice(6, 10);
+                        return formatLandlineNumber(part1, part2, part3, format);
+                    } else {
+                        const part2 = digits.slice(3, 7);
+                        const part3 = digits.slice(7, 11);
+                        return formatLandlineNumber(part1, part2, part3, format);
+                    }
+                }
+            }
+
+            return null; // 유효하지 않은 번호
+        }
+
+        function formatLandlineNumber(part1, part2, part3, format) {
+            switch(format) {
+                case 'hyphen':
+                    return `${part1}-${part2}-${part3}`;
+                case 'dot':
+                    return `${part1}.${part2}.${part3}`;
+                case 'space':
+                    return `${part1} ${part2} ${part3}`;
+                case 'short':
+                    return `${part1.slice(1)}${part2}${part3}`; // 맨 앞 0 제거
+                case 'custom':
+                    const customPattern = document.getElementById('customFormat').value;
+                    return applyCustomFormat(customPattern, part1, part2, part3);
+                default:
+                    return `${part1}-${part2}-${part3}`;
+            }
+        }
+
+        // 전화번호 변환 실행
+        function convertPhoneNumbers() {
+            const inputText = document.getElementById('inputArea').value.trim();
+            const format = document.querySelector('input[name="format"]:checked').value;
+
+            if (!inputText) {
+                alert('변환할 데이터를 입력해주세요.');
+                return;
+            }
+
+            const lines = inputText.split('\n');
+            const results = [];
+            let totalFound = 0;
+            let validCount = 0;
+            let invalidCount = 0;
+
+            lines.forEach((line, lineIndex) => {
+                if (line.trim() === '') {
+                    results.push({
+                        line: lineIndex + 1,
+                        original: '',
+                        formatted: '',
+                        context: '',
+                        isEmptyLine: true
+                    });
+                    return;
+                }
+
+                // 전화번호 패턴 찾기 (다양한 형식 지원)
+                const phonePatterns = [
+                    /\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g,  // 일반적인 형식
+                    /\b1\d{9}\b/g,                              // 10자리 (0이 빠진 휴대폰)
+                    /\b\d{10,11}\b/g                            // 연속된 10-11자리 숫자
+                ];
+
+                let foundNumbers = [];
+                phonePatterns.forEach(pattern => {
+                    const matches = line.match(pattern);
+                    if (matches) {
+                        foundNumbers = foundNumbers.concat(matches);
+                    }
+                });
+
+                // 중복 제거
+                foundNumbers = [...new Set(foundNumbers)];
+
+                if (foundNumbers.length > 0) {
+                    // 전화번호가 있는 라인 - 전화번호를 변환된 형식으로 교체
+                    let modifiedLine = line;
+                    foundNumbers.forEach(number => {
+                        totalFound++;
+                        const formatted = formatPhoneNumber(number, format);
+
+                        if (formatted) {
+                            validCount++;
+                            // 원본 전화번호를 변환된 형식으로 교체
+                            modifiedLine = modifiedLine.replace(number, formatted);
+                        } else {
+                            invalidCount++;
+                            modifiedLine = modifiedLine.replace(number, `[오류: ${number}]`);
+                        }
+                    });
+
+                    results.push({
+                        line: lineIndex + 1,
+                        original: line.trim(),
+                        formatted: modifiedLine,
+                        context: line.trim(),
+                        hasPhone: true
+                    });
+                } else {
+                    // 전화번호가 없는 라인 - 그대로 유지
+                    results.push({
+                        line: lineIndex + 1,
+                        original: line.trim(),
+                        formatted: line.trim(),
+                        context: line.trim(),
+                        hasPhone: false
+                    });
+                }
+            });
+
+            displayResults(results, totalFound, validCount, invalidCount);
+        }
+
+
+        // 결과 표시
+        function displayResults(results, total, valid, invalid) {
+            const resultArea = document.getElementById('resultArea');
+
+            if (results.length === 0) {
+                resultArea.textContent = '유효한 전화번호를 찾을 수 없습니다.';
+                updateStats(0, 0, 0);
+                return;
+            }
+
+            let output = '';
+            results.forEach((result) => {
+                if (result.isEmptyLine) {
+                    output += '\n';
+                } else {
+                    output += result.formatted + '\n';
+                }
+            });
+
+            resultArea.textContent = output;
+            convertedData = results;
+            updateStats(total, valid, invalid);
+        }
+
+        // 통계 업데이트
+        function updateStats(total, valid, invalid) {
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('validCount').textContent = valid;
+            document.getElementById('invalidCount').textContent = invalid;
+        }
+
+        // 결과 복사
+        function copyResults() {
+            const resultArea = document.getElementById('resultArea');
+            const text = resultArea.textContent;
+
+            if (!text || text === '변환된 전화번호가 여기에 표시됩니다...') {
+                alert('복사할 결과가 없습니다.');
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('결과가 클립보드에 복사되었습니다!');
+            }).catch(() => {
+                // 클립보드 API가 지원되지 않는 경우
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('결과가 클립보드에 복사되었습니다!');
+            });
+        }
+
+        // 결과 다운로드
+        function downloadResults() {
+            const resultArea = document.getElementById('resultArea');
+            const text = resultArea.textContent;
+
+            if (!text || text === '변환된 전화번호가 여기에 표시됩니다...') {
+                alert('다운로드할 결과가 없습니다.');
+                return;
+            }
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `전화번호_변환결과_${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 입력 초기화
+        function clearInput() {
+            if (confirm('입력된 내용을 모두 삭제하시겠습니까?')) {
+                document.getElementById('inputArea').value = '';
+                document.getElementById('resultArea').textContent = '변환된 전화번호가 여기에 표시됩니다...';
+                convertedData = [];
+                updateStats(0, 0, 0);
+            }
+        }
+    </script>
+</body>
+</html>
